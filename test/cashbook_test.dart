@@ -211,7 +211,7 @@ void main() {
 
   group('update checker', () {
     test('version + asset pick', () {
-      expect(kAppVersion, '1.0.0');
+      expect(kAppVersion, '1.0.1');
       expect(isNewerVersion('1.1.0', kAppVersion), isTrue);
       final asset = pickApkAsset(
         const [
