@@ -2911,9 +2911,17 @@ Future<void> checkForUpdate(BuildContext context,
                             if (asset == null) {
                               throw Exception('No APK asset found');
                             }
+                            // Must be a FileProvider-configured root:
+                            // getApplicationSupportDirectory() is the app
+                            // files dir (files-path in file_paths.xml).
+                            // getApplicationDocumentsDirectory() is
+                            // .../app_flutter, which is NOT a configured
+                            // root, so installApk threw "Failed to find
+                            // configured root" on v1.0.0/v1.0.1.
                             final dir =
-                                await getApplicationDocumentsDirectory();
-                            final dest = '${dir.path}/${asset.name}';
+                                await getApplicationSupportDirectory();
+                            final dest =
+                                updateApkDestPath(dir.path, asset.name);
                             setSt(() => progress = 0);
                             await downloadUpdateApk(asset, dest,
                                 onProgress: (p) =>

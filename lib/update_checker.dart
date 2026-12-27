@@ -8,7 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Keep in sync with pubspec.yaml version (without +build).
-const String kAppVersion = '1.0.1';
+const String kAppVersion = '1.0.2';
 
 const String kUpdateRepo = 'sajibsarder109/ss-cashbook';
 
@@ -149,6 +149,14 @@ Future<UpdateInfo> fetchLatestRelease({
     client.close(force: true);
   }
 }
+
+/// Destination path for a downloaded update APK inside [dirPath].
+/// [dirPath] must be a FileProvider-configured root (the app files dir
+/// from getApplicationSupportDirectory, matching files-path in
+/// file_paths.xml) or native installApk throws "Failed to find
+/// configured root". Pure helper so the join is unit-tested.
+String updateApkDestPath(String dirPath, String assetName) =>
+    '$dirPath/$assetName';
 
 /// Download [asset] to [destPath] with progress (0..1, -1 unknown).
 /// Writes via .tmp + rename so a partial APK is never installed.
