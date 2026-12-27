@@ -211,7 +211,7 @@ void main() {
 
   group('update checker', () {
     test('version + asset pick', () {
-      expect(kAppVersion, '1.0.1');
+      expect(kAppVersion, '1.0.2');
       expect(isNewerVersion('1.1.0', kAppVersion), isTrue);
       final asset = pickApkAsset(
         const [
@@ -222,6 +222,21 @@ void main() {
         supportedAbis: ['arm64-v8a'],
       );
       expect(asset?.name, 'SSCashBook-v1.1.0-arm64-v8a.apk');
+    });
+
+    test('update APK dest stays under the given (files) directory', () {
+      // Regression: v1.0.0/v1.0.1 downloaded into app_flutter, which is
+      // not a FileProvider root, so installApk threw on Sajib's phone.
+      // The caller now passes getApplicationSupportDirectory() (the app
+      // files dir, a configured files-path root); the helper must keep
+      // the APK directly under that directory.
+      expect(
+        updateApkDestPath(
+            '/data/data/com.sajibsarder.ss_cashbook/files',
+            'SSCashBook-v1.0.2-arm64-v8a.apk'),
+        '/data/data/com.sajibsarder.ss_cashbook/files/'
+        'SSCashBook-v1.0.2-arm64-v8a.apk',
+      );
     });
   });
 }
