@@ -8,7 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Keep in sync with pubspec.yaml version (without +build).
-const String kAppVersion = '1.0.0';
+const String kAppVersion = '1.0.1';
 
 const String kUpdateRepo = 'sajibsarder109/ss-cashbook';
 
