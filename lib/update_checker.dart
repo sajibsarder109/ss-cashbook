@@ -8,7 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Keep in sync with pubspec.yaml version (without +build).
-const String kAppVersion = '1.0.2';
+const String kAppVersion = '1.0.3';
 
 const String kUpdateRepo = 'sajibsarder109/ss-cashbook';
 
@@ -44,6 +44,33 @@ int compareVersions(String a, String b) {
 
 bool isNewerVersion(String latest, String current) =>
     compareVersions(latest, current) > 0;
+
+/// Sajib's update-popup rule (2026-12-31): tapping "পরে" (Later)
+/// shows the popup again after 3 days; tapping the cross (✕) shows
+/// it again after 7 days. Manual Check for updates always shows.
+const int kUpdateLaterSnoozeDays = 3;
+const int kUpdateCrossSnoozeDays = 7;
+
+/// Snooze expiry (epoch ms) [days] after [nowMs].
+int updateSnoozeUntilMs({required int nowMs, required int days}) =>
+    nowMs + days * 24 * 3600 * 1000;
+
+/// Whether the update popup should show. Manual checks always show.
+/// The auto popup is suppressed while the snooze for that same
+/// version is still running; once it expires the popup shows again,
+/// and a version newer than the snoozed one shows immediately.
+bool shouldShowUpdatePopup({
+  required bool manual,
+  required int nowMs,
+  required int snoozeUntilMs,
+  required String snoozedVersion,
+  required String latestVersion,
+}) {
+  if (manual) return true;
+  if (snoozeUntilMs <= nowMs) return true;
+  if (snoozedVersion.isEmpty) return true;
+  return compareVersions(latestVersion, snoozedVersion) > 0;
+}
 
 class UpdateAsset {
   final String name;

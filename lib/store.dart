@@ -20,6 +20,8 @@ class CashStore extends ChangeNotifier {
   bool darkMode = false;
   String pin = '';
   int lastUpdateCheck = 0;
+  int updateSnoozeUntilMs = 0;
+  String updateSnoozedVersion = '';
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -27,6 +29,8 @@ class CashStore extends ChangeNotifier {
     darkMode = prefs.getBool('darkMode') ?? false;
     pin = prefs.getString('pin') ?? '';
     lastUpdateCheck = prefs.getInt('lastUpdateCheck') ?? 0;
+    updateSnoozeUntilMs = prefs.getInt('updateSnoozeUntilMs') ?? 0;
+    updateSnoozedVersion = prefs.getString('updateSnoozedVersion') ?? '';
     final dir = await getApplicationDocumentsDirectory();
     _file = File('${dir.path}/ss_cashbook.json');
     if (await _file!.exists()) {
@@ -73,6 +77,8 @@ class CashStore extends ChangeNotifier {
     await prefs.setBool('darkMode', darkMode);
     await prefs.setString('pin', pin);
     await prefs.setInt('lastUpdateCheck', lastUpdateCheck);
+    await prefs.setInt('updateSnoozeUntilMs', updateSnoozeUntilMs);
+    await prefs.setString('updateSnoozedVersion', updateSnoozedVersion);
     notifyListeners();
   }
 

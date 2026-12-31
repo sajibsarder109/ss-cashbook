@@ -2865,13 +2865,45 @@ Future<void> checkForUpdate(BuildContext context,
     }
     return;
   }
+  // Sajib's rule: auto popup respects the snooze (পরে = 3 days,
+  // cross = 7 days); manual check always shows.
+  if (!shouldShowUpdatePopup(
+    manual: manual,
+    nowMs: DateTime.now().millisecondsSinceEpoch,
+    snoozeUntilMs: store.updateSnoozeUntilMs,
+    snoozedVersion: store.updateSnoozedVersion,
+    latestVersion: info.version,
+  )) {
+    return;
+  }
+  Future<void> snoozeAndClose(BuildContext ctx, int days) async {
+    store.updateSnoozeUntilMs = updateSnoozeUntilMs(
+        nowMs: DateTime.now().millisecondsSinceEpoch, days: days);
+    store.updateSnoozedVersion = info.version;
+    await store.saveSettings();
+    if (ctx.mounted) Navigator.pop(ctx);
+  }
+
   var progress = -1.0;
   await showDialog(
     context: context,
+    barrierDismissible: false,
     builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSt) => AlertDialog(
-              title: Text(
-                  '${tr('Update available', 'নতুন আপডেট')}: v${info.version}'),
+        builder: (ctx, setSt) => PopScope(
+            canPop: false,
+            child: AlertDialog(
+              title: Row(children: [
+                Expanded(
+                    child: Text(
+                        '${tr('Update available', 'নতুন আপডেট')}: v${info.version}')),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  tooltip: tr('Close', 'বন্ধ করুন'),
+                  onPressed: progress >= 0
+                      ? null
+                      : () => snoozeAndClose(ctx, kUpdateCrossSnoozeDays),
+                ),
+              ]),
               content: SingleChildScrollView(
                 child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -2894,7 +2926,9 @@ Future<void> checkForUpdate(BuildContext context,
               ),
               actions: [
                 TextButton(
-                    onPressed: () => Navigator.pop(ctx),
+                    onPressed: progress >= 0
+                        ? null
+                        : () => snoozeAndClose(ctx, kUpdateLaterSnoozeDays),
                     child: Text(tr('Later', 'পরে'))),
                 FilledButton(
                   onPressed: progress >= 0
@@ -2954,6 +2988,6 @@ Future<void> checkForUpdate(BuildContext context,
                   child: Text(tr('Download & install', 'ডাউনলোড ও ইনস্টল')),
                 ),
               ],
-            )),
+            ))),
   );
 }
