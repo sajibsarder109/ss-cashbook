@@ -211,7 +211,7 @@ void main() {
 
   group('update checker', () {
     test('version + asset pick', () {
-      expect(kAppVersion, '1.0.2');
+      expect(kAppVersion, '1.0.3');
       expect(isNewerVersion('1.1.0', kAppVersion), isTrue);
       final asset = pickApkAsset(
         const [
@@ -222,6 +222,62 @@ void main() {
         supportedAbis: ['arm64-v8a'],
       );
       expect(asset?.name, 'SSCashBook-v1.1.0-arm64-v8a.apk');
+    });
+
+    test('update popup snooze: পরে 3 days, cross 7 days', () {
+      const now = 1000000000000;
+      const day = 24 * 3600 * 1000;
+      expect(kUpdateLaterSnoozeDays, 3);
+      expect(kUpdateCrossSnoozeDays, 7);
+      expect(updateSnoozeUntilMs(nowMs: now, days: kUpdateLaterSnoozeDays),
+          now + 3 * day);
+      expect(updateSnoozeUntilMs(nowMs: now, days: kUpdateCrossSnoozeDays),
+          now + 7 * day);
+      // Same version, snooze still running: auto popup suppressed.
+      expect(
+          shouldShowUpdatePopup(
+              manual: false,
+              nowMs: now + day,
+              snoozeUntilMs: now + 3 * day,
+              snoozedVersion: '1.0.4',
+              latestVersion: '1.0.4'),
+          isFalse);
+      // Snooze expired: auto popup shows again.
+      expect(
+          shouldShowUpdatePopup(
+              manual: false,
+              nowMs: now + 3 * day,
+              snoozeUntilMs: now + 3 * day,
+              snoozedVersion: '1.0.4',
+              latestVersion: '1.0.4'),
+          isTrue);
+      // Newer version than the snoozed one: shows immediately.
+      expect(
+          shouldShowUpdatePopup(
+              manual: false,
+              nowMs: now + day,
+              snoozeUntilMs: now + 7 * day,
+              snoozedVersion: '1.0.4',
+              latestVersion: '1.0.5'),
+          isTrue);
+      // Manual check always shows, even inside a snooze.
+      expect(
+          shouldShowUpdatePopup(
+              manual: true,
+              nowMs: now + day,
+              snoozeUntilMs: now + 7 * day,
+              snoozedVersion: '1.0.4',
+              latestVersion: '1.0.4'),
+          isTrue);
+      // No snooze recorded: auto popup shows.
+      expect(
+          shouldShowUpdatePopup(
+              manual: false,
+              nowMs: now,
+              snoozeUntilMs: 0,
+              snoozedVersion: '',
+              latestVersion: '1.0.4'),
+          isTrue);
     });
 
     test('update APK dest stays under the given (files) directory', () {
