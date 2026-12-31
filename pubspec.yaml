@@ -1,7 +1,7 @@
 name: ss_cashbook
 description: "SS CashBook - free digital hisab khata: income/expense, budget, baki, inventory, POS. All premium features unlocked, offline-first, Bengali-first."
 publish_to: 'none'
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: ^3.5.0
